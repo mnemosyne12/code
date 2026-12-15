@@ -3,59 +3,27 @@ package render
 import (
 	"fmt"
 	"html/template"
-	"log"
+
+	//"log"
 	"net/http"
+	"path/filepath"
 )
 
 var tc = make(map[string]*template.Template)
 
-func RenderTemplate(w http.ResponseWriter, t string) {
+func RenderTemplate(w http.ResponseWriter, tmpl string) {
+	// create a template cache
 
-	var tmpl *template.Template
-	var err error
-
-	// check to see if we already have the template in our cache
-	_, inMap := tc[t]
-
-	if !inMap {
-		// need to create the template
-		log.Println("Creating template and adding to the cache")
-
-		err = createTemplateCache(t)
-		if err != nil {
-			log.Println(err)
-		}
-
-	} else {
-		// we have the template in the cache
-		log.Println("using cached template")
-
-	}
-
-	tmpl = tc[t]
-
-	err = tmpl.Execute(w, nil)
+	parsedTemplate, _ := template.ParseFiles("./templates/"+tmpl, "./templates/base.layout.tmpl")
+	err := parsedTemplate.Execute(w, nil)
 	if err != nil {
-		log.Println(err)
+		fmt.Println("error parsing template: ", err)
 	}
-
 }
 
-func createTemplateCache(t string) error {
+func createTemplateCache() (map[string]*template.Template, error) {
+	myCache := map[string]*template.Template{}
 
-	templates := []string{
-		fmt.Sprintf("./templates/%s", t),
-		"./templates/base.layout.tmpl",
-	}
-
-	//parse the template
-	tmpl, err := template.ParseFiles(templates...)
-	if err != nil {
-		return err
-	}
-
-	// add template to cache (map)
-	tc[t] = tmpl
-	return nil
-
+	// get all of the files named *.page.tmpl from ./templates
+	pages, err := filepath.Glob("./templates/*.page.tmpl")
 }
